@@ -1,0 +1,10 @@
+node_modules
+.next
+dist
+dist_installer
+auth_wa_session
+wabeat\ installer.iss
+build
+.env
+.env.local
+*.zip

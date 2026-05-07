@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>WA Monitor Dashboard - Beatcom</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Segoe UI", Tahoma, sans-serif;
+        background: #f0f2f5;
+        margin: 0;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1000px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* HEADER & STATUS FULL WIDTH */
+      .header {
+        background: #075e54;
+        color: white;
+        padding: 15px;
+        text-align: center;
+      }
+      .status-bar {
+        padding: 12px;
+        text-align: center;
+        font-weight: bold;
+        font-size: 14px;
+        background: #eaebec;
+        border-bottom: 1px solid #ddd;
+        letter-spacing: 1px;
+      }
+      .status-online {
+        background: #dcf8c6;
+        color: #075e54;
+      }
+
+      /* MAIN LAYOUT SPLIT */
+      .main-content {
+        display: flex;
+        flex-wrap: wrap;
+        min-height: 500px;
+      }
+
+      /* COLUMN LEFT: CONTROLS */
+      .left-col {
+        flex: 1;
+        min-width: 350px;
+        padding: 25px;
+        border-right: 1px solid #eee;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      /* COLUMN RIGHT: LOGS */
+      .right-col {
+        flex: 1.5;
+        min-width: 400px;
+        padding: 25px;
+        background: #fafafa;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .btn-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .btn {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 14px;
+        text-align: center;
+        text-decoration: none;
+        transition: 0.2s;
+      }
+      .btn-start {
+        background: #128c7e;
+        color: white;
+      }
+      .btn-verify {
+        background: #34495e;
+        color: white;
+      }
+      .btn:hover {
+        filter: brightness(90%);
+      }
+
+      .config-section {
+        background: #fff;
+        border: 1px solid #dee2e6;
+        padding: 15px;
+        border-radius: 10px;
+      }
+      .config-section label {
+        display: block;
+        font-size: 11px;
+        font-weight: bold;
+        margin-bottom: 8px;
+        color: #666;
+        text-transform: uppercase;
+      }
+      .input-row {
+        display: flex;
+        gap: 8px;
+      }
+      input[type="number"] {
+        flex: 1;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-weight: bold;
+      }
+
+      .log-header {
+        font-size: 12px;
+        font-weight: bold;
+        color: #444;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .log-container {
+        flex: 1;
+        background: #212529;
+        color: #00ff00;
+        padding: 15px;
+        border-radius: 8px;
+        overflow-y: auto;
+        font-family: "Consolas", "Monaco", monospace;
+        font-size: 12px;
+        line-height: 1.6;
+        border: 1px solid #333;
+        box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+      }
+
+      #qr-box {
+        text-align: center;
+        border: 2px dashed #128c7e;
+        padding: 15px;
+        border-radius: 12px;
+        background: #f9fffb;
+      }
+      #qr-box img {
+        width: 100%;
+        max-width: 200px;
+        mix-blend-mode: multiply;
+      }
+
+      @media (max-width: 800px) {
+        .main-content {
+          flex-direction: column;
+        }
+        .left-col {
+          border-right: none;
+          border-bottom: 1px solid #eee;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h2 style="margin: 0; font-size: 20px">WA BUSINESS MONITOR</h2>
+      </div>
+      <div id="status" class="status-bar">MEMUAT SISTEM...</div>
+
+      <div class="main-content">
+        <!-- SISI KIRI: KONTROL -->
+        <div class="left-col">
+          <div class="btn-group">
+            <button class="btn btn-start" onclick="bukaBot()">
+              🔌 NYALAKAN MESIN WA
+            </button>
+            <a
+              href="https://web.whatsapp.com"
+              target="_blank"
+              class="btn btn-verify"
+              >🔍 VERIFIKASI WA WEB</a
+            >
+          </div>
+
+          <div id="qr-box" style="display: none">
+            <img id="qr-img" src="" alt="QR Code" />
+            <p
+              style="
+                font-size: 11px;
+                color: #128c7e;
+                font-weight: bold;
+                margin-top: 10px;
+              "
+            >
+              SCAN UNTUK MENGHUBUNGKAN
+            </p>
+          </div>
+
+          <div class="config-section">
+            <label>Jeda Pengiriman (MS) - Min: 10000</label>
+            <div class="input-row">
+              <input
+                type="number"
+                id="inputJeda"
+                min="10000"
+                placeholder="10000"
+              />
+              <button
+                onclick="updateJeda()"
+                style="
+                  padding: 0 15px;
+                  cursor: pointer;
+                  border-radius: 6px;
+                  border: 1px solid #ccc;
+                  background: #fff;
+                  font-weight: bold;
+                "
+              >
+                SET
+              </button>
+            </div>
+          </div>
+
+          <div style="font-size: 11px; color: #888; line-height: 1.4">
+            <strong>Tips Keamanan:</strong><br />
+            1. Jangan kirim pesan massal terlalu cepat.<br />
+            2. Jeda minimal 3000ms adalah wajib.<br />
+            3. Gunakan tombol verifikasi untuk cek manual.
+          </div>
+          <div style="font-size: 11px; color: #888; line-height: 1.4">
+            <a target="_blank" href="https://amkasaja.my.id" style="color: #888"
+              >Dibuat oleh:
+              <span style="color: blue; margin-left: 2px">amdstore</span></a
+            >
+          </div>
+        </div>
+
+        <!-- SISI KANAN: LOGS -->
+        <div class="right-col">
+          <div class="log-header">
+            <span>AKTIVITAS TERBARU</span>
+            <span id="live-clock" style="color: #888">00:00:00</span>
+          </div>
+          <div id="log-console" class="log-container"></div>
+        </div>
+      </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      const socket = io();
+      const logConsole = document.getElementById("log-console");
+      const minJedaHukum = 3000;
+
+      // Sinkronisasi Jam Log
+      setInterval(() => {
+        document.getElementById("live-clock").innerText =
+          new Date().toLocaleTimeString();
+      }, 1000);
+
+      socket.on("status", (msg) => {
+        const el = document.getElementById("status");
+        el.innerText = "STATUS SISTEM: " + msg.toUpperCase();
+        if (msg === "Online" || msg === "ONLINE") {
+          el.className = "status-bar status-online";
+        } else {
+          el.className = "status-bar";
+        }
+      });
+
+      socket.on("updateJedaUI", (nilai) => {
+        document.getElementById("inputJeda").value = nilai;
+      });
+
+      socket.on("qr", (src) => {
+        document.getElementById("qr-img").src = src;
+        document.getElementById("qr-box").style.display = "block";
+      });
+
+      socket.on("ready", () => {
+        document.getElementById("qr-box").style.display = "none";
+      });
+
+      socket.on("log", (msg) => {
+        const time = new Date().toLocaleTimeString();
+        const newLog = document.createElement("div");
+        newLog.innerHTML = `<span style="color: #555;">[${time}]</span> ${msg}`;
+        logConsole.appendChild(newLog);
+        logConsole.scrollTop = logConsole.scrollHeight;
+      });
+
+      function bukaBot() {
+        fetch("/nyalakan", { method: "POST" });
+      }
+
+      function updateJeda() {
+        const input = document.getElementById("inputJeda");
+        let nilai = parseInt(input.value);
+
+        if (nilai < minJedaHukum) {
+          alert("❌ Keamanan: Jeda minimal " + minJedaHukum + "ms!");
+          input.value = minJedaHukum;
+          return;
+        }
+
+        socket.emit("setJeda", nilai);
+      }
+    </script>
+  </body>
+</html>
